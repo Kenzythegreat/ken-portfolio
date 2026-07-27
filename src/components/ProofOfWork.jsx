@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react'
-import HoverExpandRow from './HoverExpandRow.jsx'
 
 const FILES = [
   '2nd Post IG',
@@ -49,6 +48,28 @@ const TESTIMONIAL_IMAGES = TESTIMONIAL_FILES.map((name) => ({
   full: `/photos/${encodeURIComponent(name)}.png`,
 }))
 
+function Row({ images, reverse }) {
+  const doubled = [...images, ...images]
+  return (
+    <div className="pow-track">
+      <div className={`pow-row ${reverse ? 'pow-row--reverse' : ''}`}>
+        {doubled.map((img, i) => (
+          <button
+            type="button"
+            className={`pow-item ${img.label ? 'pow-item--labeled' : ''}`}
+            key={i}
+            onClick={() => img.onOpen(img.full)}
+            aria-label="Open preview"
+          >
+            <img src={img.thumb} alt="" loading="lazy" />
+            {img.label && <span className="pow-item__label">{img.label}</span>}
+          </button>
+        ))}
+      </div>
+    </div>
+  )
+}
+
 export default function ProofOfWork() {
   const [active, setActive] = useState(null)
 
@@ -59,19 +80,19 @@ export default function ProofOfWork() {
     return () => window.removeEventListener('keydown', onKey)
   }, [active])
 
+  const withOpen = (images) => images.map((img) => ({ ...img, onOpen: setActive }))
+
   return (
     <section className="pow">
-      <div className="wrap">
-        <HoverExpandRow images={IMAGES} onOpen={setActive} />
+      <Row images={withOpen(IMAGES)} />
 
-        <p className="eyebrow" style={{ justifyContent: 'center', display: 'flex', margin: '40px 0 24px' }}>By the Numbers</p>
+      <p className="eyebrow" style={{ justifyContent: 'center', display: 'flex', margin: '40px 0 24px' }}>By the Numbers</p>
 
-        <HoverExpandRow images={LABELED_IMAGES} onOpen={setActive} reverse />
+      <Row images={withOpen(LABELED_IMAGES)} reverse />
 
-        <p className="eyebrow" style={{ justifyContent: 'center', display: 'flex', margin: '40px 0 24px' }}>Feedback From Clients</p>
+      <p className="eyebrow" style={{ justifyContent: 'center', display: 'flex', margin: '40px 0 24px' }}>Feedback From Clients</p>
 
-        <HoverExpandRow images={TESTIMONIAL_IMAGES} onOpen={setActive} />
-      </div>
+      <Row images={withOpen(TESTIMONIAL_IMAGES)} />
 
       {active && (
         <div className="pow-lightbox" onClick={() => setActive(null)}>
