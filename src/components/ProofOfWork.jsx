@@ -19,6 +19,11 @@ const FILES = [
   'July 15 2026 IG Post',
   'July 17 IG POST NEW',
   "Your Domain isn't the biggest Problem",
+  'CymatexAgency Neww',
+  'Same List',
+  'Segment Once',
+  'Strategy',
+  'Warm Domain New',
 ]
 
 const IMAGES = FILES.map((name) => ({
