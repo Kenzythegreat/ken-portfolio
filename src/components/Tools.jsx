@@ -1,3 +1,6 @@
+import { useEffect, useRef } from 'react'
+import gsap from 'gsap'
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import notion from '../assets/logos/notion.svg'
 import airtable from '../assets/logos/airtable.svg'
 import trello from '../assets/logos/trello.svg'
@@ -13,7 +16,11 @@ import cloudflare from '../assets/logos/cloudflare.svg'
 import crunchbase from '../assets/logos/crunchbase.svg'
 import claude from '../assets/logos/claude.svg'
 
-const ROW_1 = [
+gsap.registerPlugin(ScrollTrigger)
+
+const COLUMNS = 7
+
+const ALL_TOOLS = [
   { name: 'Notion', logo: notion },
   { name: 'Smartlead.ai' },
   { name: 'Google', logo: google },
@@ -26,9 +33,6 @@ const ROW_1 = [
   { name: 'HeyReach' },
   { name: 'Zoho', logo: zoho },
   { name: 'Microsoft Teams' },
-]
-
-const ROW_2 = [
   { name: 'Calendly', logo: calendly },
   { name: 'Apollo' },
   { name: 'WordPress', logo: wordpress },
@@ -41,9 +45,6 @@ const ROW_2 = [
   { name: 'Word' },
   { name: 'GoDaddy', logo: godaddy },
   { name: 'Excel' },
-]
-
-const ROW_3 = [
   { name: 'Make.com', logo: make },
   { name: 'LinkedIn' },
   { name: 'WhatsApp', logo: whatsapp },
@@ -57,32 +58,83 @@ const ROW_3 = [
   { name: 'Instant Data Scraper' },
 ]
 
-function Row({ items, reverse, duration }) {
-  const doubled = [...items, ...items]
+const CENTER_TEXT = 'Stack'
+
+function splitText(text) {
+  return text.split('').map((char, i) => (
+    <span className="tools-heading__char" key={i}>{char === ' ' ? ' ' : char}</span>
+  ))
+}
+
+export default function Tools() {
+  const headingRef = useRef(null)
+  const gridRef = useRef(null)
+
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+
+    const ctx = gsap.context(() => {
+      if (headingRef.current) {
+        const chars = headingRef.current.querySelectorAll('.tools-heading__char')
+        gsap.timeline({
+          scrollTrigger: {
+            trigger: headingRef.current,
+            start: 'top bottom',
+            end: 'center center+=15%',
+            scrub: 1,
+          },
+        }).from(chars, {
+          ease: 'sine.out',
+          yPercent: 300,
+          autoAlpha: 0,
+          stagger: { each: 0.04, from: 'center' },
+        })
+      }
+
+      if (gridRef.current) {
+        const items = gridRef.current.querySelectorAll('.tool-chip')
+        const middleColumn = Math.floor(COLUMNS / 2)
+        const columns = Array.from({ length: COLUMNS }, () => [])
+
+        items.forEach((item, i) => {
+          columns[i % COLUMNS].push(item)
+        })
+
+        columns.forEach((columnItems, columnIndex) => {
+          const delayFactor = Math.abs(columnIndex - middleColumn) * 0.08
+          gsap.timeline({
+            scrollTrigger: {
+              trigger: gridRef.current,
+              start: 'top bottom',
+              end: 'center center',
+              scrub: 1.2,
+            },
+          }).from(columnItems, {
+            yPercent: 140,
+            autoAlpha: 0,
+            delay: delayFactor,
+            ease: 'sine.out',
+          })
+        })
+      }
+    })
+
+    return () => ctx.revert()
+  }, [])
+
   return (
-    <div className="tool-track">
-      <div
-        className={`tool-row ${reverse ? 'tool-row--reverse' : ''}`}
-        style={{ animationDuration: `${duration}s` }}
-      >
-        {doubled.map((t, i) => (
-          <span className="tool-chip" key={i}>
+    <section id="tools" className="section-pad tools-section" style={{ paddingTop: 0 }}>
+      <div ref={headingRef} className="tools-heading" aria-hidden="true">
+        {splitText(CENTER_TEXT)}
+      </div>
+
+      <div ref={gridRef} className="tools-grid">
+        {ALL_TOOLS.map((t, i) => (
+          <span className="tool-chip tool-chip--grid" key={i}>
             {t.logo && <img src={t.logo} alt="" />}
             {t.name}
           </span>
         ))}
-      </div>
-    </div>
-  )
-}
-
-export default function Tools() {
-  return (
-    <section id="tools" className="section-pad" style={{ paddingTop: 0 }}>
-      <div className="tool-wall">
-        <Row items={ROW_1} duration={32} />
-        <Row items={ROW_2} reverse duration={36} />
-        <Row items={ROW_3} duration={28} />
       </div>
     </section>
   )
