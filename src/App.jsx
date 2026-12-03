@@ -8,6 +8,7 @@ import ScrollProgress from './components/ScrollProgress.jsx'
 import Home from './pages/Home.jsx'
 import ToolsPage from './pages/ToolsPage.jsx'
 import ProofOfWorkPage from './pages/ProofOfWorkPage.jsx'
+import ContentStudioPage from './pages/ContentStudioPage.jsx'
 import TravelTalesPage from './pages/TravelTalesPage.jsx'
 
 function ScrollManager() {
@@ -39,6 +40,7 @@ export default function App() {
         <Route path="/" element={<Home />} />
         <Route path="/tools" element={<ToolsPage />} />
         <Route path="/proof-of-work" element={<ProofOfWorkPage />} />
+        <Route path="/content-studio" element={<ContentStudioPage />} />
         <Route path="/travel-tales" element={<TravelTalesPage />} />
       </Routes>
       <Footer />

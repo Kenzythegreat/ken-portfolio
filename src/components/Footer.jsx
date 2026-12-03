@@ -9,6 +9,7 @@ export default function Footer() {
           <Link to="/">Home</Link>
           <Link to="/tools">Tools I Used</Link>
           <Link to="/proof-of-work">Proof of Work</Link>
+          <Link to="/content-studio">Content Studio</Link>
           <Link to="/travel-tales">Travel Tales</Link>
           <Link to="/#book">Book a Call</Link>
         </nav>
