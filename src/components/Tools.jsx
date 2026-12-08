@@ -58,7 +58,11 @@ const PER_ROW = Math.ceil(ALL_TOOLS.length / ROWS)
 // Deal the tools across the rows; each row drifts sideways forever (alternating direction, slightly
 // different speeds) and pauses on hover. Movement is plain CSS transform, so it costs almost nothing.
 const LANES = Array.from({ length: ROWS }, (_, r) => ALL_TOOLS.slice(r * PER_ROW, (r + 1) * PER_ROW))
-const DURATIONS = [46, 58, 40, 62, 50]
+// Six identical copies per row: the row is always much wider than the screen (no blank gaps, even on
+// ultra-wide monitors) and it slides by half its width = a whole number of copies, so the loop is seamless.
+const COPIES = [0, 1, 2, 3, 4, 5]
+// seconds for half a row (~3 copies, roughly 100px per second)
+const DURATIONS = [30, 36, 28, 38, 32]
 
 function Chip({ tool }) {
   return (
@@ -79,12 +83,11 @@ export default function Tools() {
               className={`tools-lane__row${r % 2 ? ' tools-lane__row--reverse' : ''}`}
               style={{ animationDuration: `${DURATIONS[r]}s` }}
             >
-              <div className="tools-lane__set">
-                {lane.map((t) => <Chip tool={t} key={t.name} />)}
-              </div>
-              <div className="tools-lane__set" aria-hidden="true">
-                {lane.map((t) => <Chip tool={t} key={t.name} />)}
-              </div>
+              {COPIES.map((c) => (
+                <div className="tools-lane__set" aria-hidden={c ? 'true' : undefined} key={c}>
+                  {lane.map((t) => <Chip tool={t} key={t.name} />)}
+                </div>
+              ))}
             </div>
           </div>
         ))}
