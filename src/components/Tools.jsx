@@ -1,6 +1,3 @@
-import { useEffect, useRef } from 'react'
-import gsap from 'gsap'
-import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import notion from '../assets/logos/notion.svg'
 import airtable from '../assets/logos/airtable.svg'
 import trello from '../assets/logos/trello.svg'
@@ -16,9 +13,6 @@ import cloudflare from '../assets/logos/cloudflare.svg'
 import crunchbase from '../assets/logos/crunchbase.svg'
 import claude from '../assets/logos/claude.svg'
 
-gsap.registerPlugin(ScrollTrigger)
-
-const COLUMNS = 7
 
 const ALL_TOOLS = [
   { name: 'Notion', logo: notion },
@@ -58,82 +52,41 @@ const ALL_TOOLS = [
   { name: 'Instant Data Scraper' },
 ]
 
-const CENTER_TEXT = 'Stack'
+const ROWS = 5
+const PER_ROW = Math.ceil(ALL_TOOLS.length / ROWS)
 
-function splitText(text) {
-  return text.split('').map((char, i) => (
-    <span className="tools-heading__char" key={i}>{char === ' ' ? ' ' : char}</span>
-  ))
+// Deal the tools across the rows; each row drifts sideways forever (alternating direction, slightly
+// different speeds) and pauses on hover. Movement is plain CSS transform, so it costs almost nothing.
+const LANES = Array.from({ length: ROWS }, (_, r) => ALL_TOOLS.slice(r * PER_ROW, (r + 1) * PER_ROW))
+const DURATIONS = [46, 58, 40, 62, 50]
+
+function Chip({ tool }) {
+  return (
+    <span className="tool-chip">
+      {tool.logo && <img src={tool.logo} alt="" width="20" height="20" />}
+      {tool.name}
+    </span>
+  )
 }
 
 export default function Tools() {
-  const headingRef = useRef(null)
-  const gridRef = useRef(null)
-
-  useEffect(() => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
-
-    const ctx = gsap.context(() => {
-      if (headingRef.current) {
-        const chars = headingRef.current.querySelectorAll('.tools-heading__char')
-        gsap.timeline({
-          scrollTrigger: {
-            trigger: headingRef.current,
-            start: 'top bottom',
-            end: 'center center+=15%',
-            scrub: 1,
-          },
-        }).from(chars, {
-          ease: 'sine.out',
-          yPercent: 300,
-          autoAlpha: 0,
-          stagger: { each: 0.04, from: 'center' },
-        })
-      }
-
-      if (gridRef.current) {
-        const items = gridRef.current.querySelectorAll('.tool-chip')
-        const middleColumn = Math.floor(COLUMNS / 2)
-        const columns = Array.from({ length: COLUMNS }, () => [])
-
-        items.forEach((item, i) => {
-          columns[i % COLUMNS].push(item)
-        })
-
-        columns.forEach((columnItems, columnIndex) => {
-          const delayFactor = Math.abs(columnIndex - middleColumn) * 0.08
-          gsap.timeline({
-            scrollTrigger: {
-              trigger: gridRef.current,
-              start: 'top bottom',
-              end: 'center center',
-              scrub: 1.2,
-            },
-          }).from(columnItems, {
-            yPercent: 140,
-            autoAlpha: 0,
-            delay: delayFactor,
-            ease: 'sine.out',
-          })
-        })
-      }
-    })
-
-    return () => ctx.revert()
-  }, [])
-
   return (
     <section id="tools" className="section-pad tools-section" style={{ paddingTop: 0 }}>
-      <div ref={headingRef} className="tools-heading" aria-hidden="true">
-        {splitText(CENTER_TEXT)}
-      </div>
-
-      <div ref={gridRef} className="tools-grid">
-        {ALL_TOOLS.map((t, i) => (
-          <span className="tool-chip tool-chip--grid" key={i}>
-            {t.logo && <img src={t.logo} alt="" />}
-            {t.name}
-          </span>
+      <div className="tools-lanes">
+        {LANES.map((lane, r) => (
+          <div className="tools-lane" key={r}>
+            <div
+              className={`tools-lane__row${r % 2 ? ' tools-lane__row--reverse' : ''}`}
+              style={{ animationDuration: `${DURATIONS[r]}s` }}
+            >
+              <div className="tools-lane__set">
+                {lane.map((t) => <Chip tool={t} key={t.name} />)}
+              </div>
+              <div className="tools-lane__set" aria-hidden="true">
+                {lane.map((t) => <Chip tool={t} key={t.name} />)}
+              </div>
+            </div>
+          </div>
         ))}
       </div>
     </section>

@@ -29,9 +29,9 @@ export default function ContentStudio() {
         <div className="cs__top">
           <Reveal as="div" className="cs__intro">
             <p className="eyebrow">A tool I built</p>
-            <h3 className="cs__headline">
+            <h2 className="cs__headline">
               A calmer way to plan <span className="script-accent">what you post.</span>
-            </h3>
+            </h2>
             <p className="cs__lede">
               Content Studio is a content planning workspace for social media. It takes a post from
               raw idea to scheduled to performance recap, all in one place, so a brand keeps showing

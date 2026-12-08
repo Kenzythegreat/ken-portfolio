@@ -1,44 +1,56 @@
-import { Link } from 'react-router-dom'
-import useMagnetic from '../hooks/useMagnetic.js'
-import GooeyNav from './GooeyNav.jsx'
+import { useEffect, useState } from 'react'
+import { Link, useLocation } from 'react-router-dom'
+import PillNav from './ui/PillNav.jsx'
+import { BOOK_URL, NAV_ITEMS } from '../data/site.js'
 
-const NAV_ITEMS = [
-  { label: 'Home', href: '/' },
-  { label: 'Tools I Used', href: '/tools' },
-  { label: 'Proof of Work', href: '/proof-of-work' },
-  { label: 'Content Studio', href: '/content-studio' },
-  { label: 'Travel Tales', href: '/travel-tales' },
-]
+// Adapter so PillNav's <a href> links become client-side router links.
+const RouterLink = ({ href, children, ...props }) => (
+  <Link to={href} {...props}>{children}</Link>
+)
+
+function useNarrow(query = '(max-width: 760px)') {
+  const [narrow, setNarrow] = useState(() => typeof window !== 'undefined' && window.matchMedia(query).matches)
+  useEffect(() => {
+    const mq = window.matchMedia(query)
+    const on = () => setNarrow(mq.matches)
+    mq.addEventListener('change', on)
+    on()
+    return () => mq.removeEventListener('change', on)
+  }, [query])
+  return narrow
+}
 
 export default function Nav() {
-  const magneticRef = useMagnetic(0.25, 8)
+  const { pathname } = useLocation()
+  const narrow = useNarrow()
 
   return (
-    <header className="nav">
-      <div className="nav__inner">
-        <Link ref={magneticRef} to="/" className="nav__logo">Ken<span>.</span></Link>
-        <div className="nav__links--left">
-          <GooeyNav items={NAV_ITEMS} particleCount={12} particleDistances={[26, 6]} particleR={40} animationTime={500} timeVariance={250} />
-        </div>
-        <div className="nav__right">
-          <a
-            href="https://www.linkedin.com/in/mcquinly-curtina-70787319b/"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="nav__linkedin"
-          >
-            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
-              <rect x="1" y="1" width="22" height="22" rx="5" fill="none" stroke="currentColor" strokeWidth="1.6" />
-              <text x="12" y="16.5" textAnchor="middle" fontFamily="Arial, sans-serif" fontWeight="700" fontSize="11" fill="currentColor">in</text>
-            </svg>
-            <span className="nav__linkedin-name">Mcquinly Curtina</span>
-          </a>
+    <header className="site-header">
+      <div className="site-header__inner">
+        <Link to="/" className="site-header__logo" aria-label="Ken Curtina, home">
+          KEN<span>.</span>
+        </Link>
 
-          <a href="https://calendly.com/mcquinlyc/one-on-one" target="_blank" rel="noopener noreferrer" className="btn btn--primary">
-            Book a Call
-            <span className="btn__arrow">&#8599;</span>
-          </a>
+        <div className="site-header__nav">
+          <PillNav
+            items={NAV_ITEMS}
+            activeHref={pathname}
+            linkComponent={RouterLink}
+            layout="joined"
+            size="sm"
+            surface="solid"
+            barColor="#14121b"
+            indicator="pill"
+            hoverEffect="glide"
+            collapse={narrow ? 'always' : 'never'}
+            intro={false}
+            ariaLabel="Main"
+          />
         </div>
+
+        <a href={BOOK_URL} target="_blank" rel="noopener noreferrer" className="site-header__cta">
+          Book a Call
+        </a>
       </div>
     </header>
   )

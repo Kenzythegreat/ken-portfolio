@@ -2,6 +2,10 @@ import { useState } from 'react'
 import Reveal from './Reveal.jsx'
 import BorderGlow from './BorderGlow.jsx'
 import { GLOW_COLOR, GLOW_COLORS } from '../lib/borderGlowTheme.js'
+import { COMPANIES } from '../data/companies.js'
+
+// Inbox-management employers, oldest first. Durations come from the shared data file.
+const INBOX_COMPANIES = ['Vendisys', 'C17', 'Systemized Revenue', 'Visible Hand Company', 'Cymate'].map((n) => COMPANIES.find((c) => c.name === n))
 
 const COLUMNS = [
   {
@@ -39,13 +43,7 @@ const COLUMNS = [
     role: 'Inbox Manager',
     period: 'Companies I worked with',
     type: 'companies',
-    companies: [
-      { name: 'Vendisys', meta: 'USA — 1 year' },
-      { name: 'C17', meta: 'USA — 1 year, 5 months' },
-      { name: 'Systemized Revenue', meta: 'USA — 2 years, 4 months' },
-      { name: 'Visible Hand Company', meta: 'USA — 1 year — with SMM tasks' },
-      { name: 'Cymate', meta: 'USA — 9 months — now as Brand & Marketing Manager', current: true },
-    ],
+    companies: INBOX_COMPANIES,
   },
 ]
 
@@ -57,9 +55,8 @@ export default function Experience() {
   return (
     <section id="experience" className="section-pad">
       <div className="wrap">
-        <Reveal as="div" className="section-head">
-          <span className="section-head__num">04</span>
-          <h2 className="section-head__title">Work Experience</h2>
+        <Reveal as="div" className="sec-head">
+          <h2 className="sec-head__title">Work experience</h2>
         </Reveal>
 
         <div className="exp-grid">

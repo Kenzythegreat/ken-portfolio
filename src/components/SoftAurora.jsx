@@ -159,14 +159,16 @@ export default function SoftAurora({
   layerOffset = 0,
   colorSpeed = 1.0,
   enableMouseInteraction = true,
-  mouseInfluence = 0.25
+  mouseInfluence = 0.25,
+  respectReducedMotion = true
 }) {
   const containerRef = useRef(null);
 
   useEffect(() => {
     if (!containerRef.current) return;
     const container = containerRef.current;
-    const renderer = new Renderer({ alpha: true, premultipliedAlpha: false });
+    // dpr capped at 1: the aurora is heavily blurred, so extra pixels are wasted GPU work.
+    const renderer = new Renderer({ alpha: true, premultipliedAlpha: false, dpr: 1 });
     const gl = renderer.gl;
     gl.clearColor(0, 0, 0, 0);
 
@@ -228,12 +230,14 @@ export default function SoftAurora({
       gl.canvas.addEventListener('mouseleave', handleMouseLeave);
     }
 
-    let animationFrameId;
+    let animationFrameId = 0;
+    let running = false;
+    let last = 0;
+    let clock = 0;
+    const reduceMotion = respectReducedMotion && (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false);
 
-    function update(time) {
-      animationFrameId = requestAnimationFrame(update);
-      program.uniforms.uTime.value = time * 0.001;
-
+    function draw() {
+      program.uniforms.uTime.value = clock;
       if (enableMouseInteraction) {
         currentMouse[0] += 0.05 * (targetMouse[0] - currentMouse[0]);
         currentMouse[1] += 0.05 * (targetMouse[1] - currentMouse[1]);
@@ -243,13 +247,47 @@ export default function SoftAurora({
         program.uniforms.uMouse.value[0] = 0.5;
         program.uniforms.uMouse.value[1] = 0.5;
       }
-
       renderer.render({ scene: mesh });
     }
-    animationFrameId = requestAnimationFrame(update);
+
+    function update(time) {
+      animationFrameId = requestAnimationFrame(update);
+      clock += (time - last) * 0.001;
+      last = time;
+      draw();
+    }
+
+    function start() {
+      if (running || reduceMotion) return;
+      running = true;
+      last = performance.now();
+      animationFrameId = requestAnimationFrame(update);
+    }
+
+    function stop() {
+      running = false;
+      cancelAnimationFrame(animationFrameId);
+    }
+
+    // Always paint one frame (that is the whole effect for reduced-motion visitors),
+    // then only keep looping while the canvas is on screen and the tab is visible.
+    clock = 12;
+    draw();
+
+    let onScreen = true;
+    const sync = () => (onScreen && !document.hidden ? start() : stop());
+    const observer = new IntersectionObserver(([entry]) => {
+      onScreen = entry.isIntersecting;
+      sync();
+    });
+    observer.observe(container);
+    document.addEventListener('visibilitychange', sync);
+    sync();
 
     return () => {
-      cancelAnimationFrame(animationFrameId);
+      stop();
+      observer.disconnect();
+      document.removeEventListener('visibilitychange', sync);
       window.removeEventListener('resize', resize);
       if (enableMouseInteraction) {
         gl.canvas.removeEventListener('mousemove', handleMouseMove);

@@ -124,6 +124,7 @@ export default function TravelHero() {
             octaveDecay={0.08}
             colorSpeed={0.8}
             enableMouseInteraction={true}
+            respectReducedMotion={false}
             mouseInfluence={0.2}
           />
         </div>

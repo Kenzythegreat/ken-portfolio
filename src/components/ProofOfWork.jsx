@@ -1,161 +1,65 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { IMAGES, CAROUSELS, GIFS, VIDEOS, LABELED_IMAGES, TESTIMONIAL_IMAGES } from '../data/proof.js'
 
-const FILES = [
-  '2nd Post IG',
-  '4th of July New',
-  'Bad Domain',
-  'Dayo Feedback from Raylu',
-  'First Slide',
-  'GTM Strat',
-  'July 10 2026 - IG Post',
-  'July 10 26 - LinkedIn Post',
-  'July 6 2026',
-  'July 9 2026 - IG Post',
-  'Kelly at Arbor',
-  'A reply is not a win yet',
-  'Alessandro Feedback',
-  'Fresh Angles Beat Bigger List LinkedIn Post',
-  'July 13 2026 IG Post',
-  'July 15 2026 IG Post',
-  'July 17 IG POST NEW',
-  "Your Domain isn't the biggest Problem",
-  'CymatexAgency Neww',
-  'Same List',
-  'Segment Once',
-  'Strategy',
-  'Warm Domain New',
-]
+// Videos only get a src once they are within ~400px of the viewport, so the page never
+// downloads clips nobody has scrolled to.
+function LazyVideo({ src, label, ...props }) {
+  const ref = useRef(null)
+  const [near, setNear] = useState(false)
 
-// Posters saved as .webp (smaller files) in public/photos, thumbnails in public/photos/thumbs.
-const WEBP_FILES = [
-  'Veery 01 Beyond the office lease',
-  'Veery 02 Before building anything',
-  'Veery 03 Six things Office Memory knows',
-  'Veery 04 Our AI doesnt give generic answers',
-  'Veery 05 Build a place where people feel seen',
-  'Veery 06 Software not staffing',
-  'Veery 07 Office management isnt a service',
-  'Veery 08 Coffee machine breaks three times',
-  'Veery 09 Return to office isnt a trend',
-  'Veery 10 Every vendor sends a photo',
-  'Veery 11 The perfect office manager',
-  'Veery 12 We build the memory',
-  'Veery 13 We were never curating snacks',
-  'Veery 14 Not how fast how right',
-  'Veery 15 Signed Thursday ready by Sunday',
-  'Veery 16 Before I built the AI',
-  'Veery 17 Employees get the experience',
-  'Veery 18 Let AI remember let people host',
-  'Veery 19 I thought Veery was a person',
-  'Veery 20 Hospitality isnt just a service',
-  'Cymate 01 Why would I deceive you',
-  'Cymate 02 Describe your outbound in one word',
-  'Cymate 03 Follow-up spec 0002',
-  'Ignite 01 3 days 75 teams 10 finalists',
-  'Ignite 02 Black Friday GTM edition',
-  'Ignite 03 7 days to go',
-  'Cymate 04 Why us',
-]
+  useEffect(() => {
+    const el = ref.current
+    if (!el) return
+    if (!('IntersectionObserver' in window)) {
+      setNear(true)
+      return
+    }
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setNear(true)
+          io.disconnect()
+        }
+      },
+      { rootMargin: '400px' },
+    )
+    io.observe(el)
+    return () => io.disconnect()
+  }, [])
 
-const IMAGES = [
-  ...FILES.map((name) => ({
-    kind: 'image',
-    thumb: `/photos/thumbs/${encodeURIComponent(name)}.jpg`,
-    full: `/photos/${encodeURIComponent(name)}.png`,
-  })),
-  ...WEBP_FILES.map((name) => ({
-    kind: 'image',
-    thumb: `/photos/thumbs/${encodeURIComponent(name)}.jpg`,
-    full: `/photos/${encodeURIComponent(name)}.webp`,
-  })),
-]
-
-const LABELED_FILES = [
-  { name: 'proof', label: 'Inbox Management' },
-  { name: 'proof 1', label: 'Lead Generation' },
-  { name: 'proof 2', label: 'Email Infrastructure' },
-  { name: 'proof 3', label: 'Email Infrastructure' },
-  { name: 'proof 4', label: 'Campaign Management' },
-  { name: 'proof 5', label: 'General VA Support' },
-]
-
-const LABELED_IMAGES = LABELED_FILES.map(({ name, label }) => ({
-  kind: 'image',
-  thumb: `/photos/thumbs/${encodeURIComponent(name)}.jpg`,
-  full: `/photos/${encodeURIComponent(name)}.png`,
-  label,
-}))
-
-const TESTIMONIAL_FILES = ['testimonial 1', 'testimonial 2', 'testimonial 3', 'Testimonial']
-
-const TESTIMONIAL_IMAGES = TESTIMONIAL_FILES.map((name) => ({
-  kind: 'image',
-  thumb: `/photos/thumbs/${encodeURIComponent(name)}.jpg`,
-  full: `/photos/${encodeURIComponent(name)}.png`,
-}))
-
-// Files dropped into src/assets/proof/* are picked up automatically (see the README there).
-const byName = (a, b) => a.localeCompare(b, undefined, { numeric: true })
-
-const gifModules = import.meta.glob('../assets/proof/gifs/*.{gif,GIF,webp}', {
-  eager: true,
-  query: '?url',
-  import: 'default',
-})
-const GIFS = Object.keys(gifModules)
-  .sort(byName)
-  .map((path) => ({ kind: 'gif', thumb: gifModules[path], full: gifModules[path] }))
-
-const videoModules = import.meta.glob('../assets/proof/videos/*.{mp4,MP4,webm,mov,MOV}', {
-  eager: true,
-  query: '?url',
-  import: 'default',
-})
-const VIDEOS = Object.keys(videoModules)
-  .sort(byName)
-  .map((path) => ({ kind: 'video', src: videoModules[path] }))
-
-// A carousel's slides can be images or short video clips (or a mix).
-const carouselModules = import.meta.glob(
-  '../assets/proof/carousels/*/*.{png,PNG,jpg,JPG,jpeg,webp,mp4,MP4,webm,mov,MOV}',
-  { eager: true, query: '?url', import: 'default' },
-)
-const isVideoPath = (path) => /\.(mp4|webm|mov)$/i.test(path)
-const CAROUSELS = (() => {
-  const groups = {}
-  Object.keys(carouselModules)
-    .sort(byName)
-    .forEach((path) => {
-      const folder = path.split('/').slice(-2, -1)[0]
-      ;(groups[folder] ||= []).push({ src: carouselModules[path], isVideo: isVideoPath(path) })
-    })
-  return Object.entries(groups)
-    .sort(([a], [b]) => byName(a, b))
-    .map(([folder, slides]) => ({
-      kind: 'carousel',
-      title: folder.replace(/[-_]+/g, ' '),
-      slides,
-      cover: slides[0],
-    }))
-})()
+  return <video ref={ref} src={near ? `${src}#t=0.1` : undefined} aria-label={label} muted playsInline preload="metadata" {...props} />
+}
 
 function Tile({ item, onOpen }) {
+  const label =
+    item.kind === 'carousel'
+      ? `Open carousel: ${item.title}, ${item.slides.length} slides`
+      : item.kind === 'video'
+        ? 'Open video'
+        : `${item.label ? `${item.label}: ` : ''}Open ${item.kind}${item.alt ? `, ${item.alt}` : ''}`
+
   return (
     <button
       type="button"
       className={`pow-item pow-item--${item.kind} ${item.label ? 'pow-item--labeled' : ''}`}
       onClick={() => onOpen(item)}
-      aria-label={item.kind === 'carousel' ? `Open carousel: ${item.title}` : `Open ${item.kind}`}
+      aria-label={label}
     >
       {item.kind === 'video' ? (
         <>
-          <video src={`${item.src}#t=0.1`} muted playsInline preload="metadata" />
+          <LazyVideo src={item.src} label="Video preview" />
           <span className="pow-item__play" aria-hidden="true" />
         </>
       ) : item.kind === 'carousel' && item.cover.isVideo ? (
-        <video src={`${item.cover.src}#t=0.1`} muted playsInline preload="metadata" />
+        <LazyVideo src={item.cover.src} label={item.alt} />
       ) : (
-        <img src={item.kind === 'carousel' ? item.cover.src : item.thumb} alt="" loading="lazy" />
+        <img
+          src={item.kind === 'carousel' ? item.cover.src : item.thumb}
+          alt={item.alt || ''}
+          {...(item.kind === 'image' && !item.label ? { width: 224, height: 280 } : null)}
+          loading="lazy"
+          decoding="async"
+        />
       )}
       {item.kind === 'carousel' && (
         <span className="pow-item__badge">{item.slides.length} slides</span>
@@ -269,13 +173,13 @@ function Lightbox({ item, onClose }) {
       <button type="button" className="pow-lightbox__close" onClick={onClose} aria-label="Close preview">&times;</button>
 
       {item.kind === 'video' ? (
-        <video src={item.src} controls autoPlay playsInline onClick={stop} />
+        <video src={item.src} controls autoPlay playsInline aria-label="Video preview" onClick={stop} />
       ) : slides && slides[index].isVideo ? (
         <video key={index} src={slides[index].src} controls autoPlay loop playsInline onClick={stop} />
       ) : slides ? (
         <img src={slides[index].src} alt={`${item.title}, slide ${index + 1} of ${slides.length}`} onClick={stop} />
       ) : (
-        <img src={item.full} alt="" onClick={stop} />
+        <img src={item.full} alt={item.alt || ''} onClick={stop} />
       )}
 
       {slides && slides.length > 1 && (

@@ -1,26 +1,32 @@
 import { useEffect, useRef } from 'react'
 
+// 2px reading-progress line. Only `transform` is animated (scaleX), driven by scroll.
 export default function ScrollProgress() {
   const barRef = useRef(null)
 
   useEffect(() => {
     const bar = barRef.current
     if (!bar) return
+    let raf = 0
 
     const update = () => {
-      const scrollTop = window.scrollY
+      raf = 0
       const docHeight = document.documentElement.scrollHeight - window.innerHeight
-      const pct = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0
-      bar.style.width = `${pct}%`
+      const pct = docHeight > 0 ? Math.min(1, window.scrollY / docHeight) : 0
+      bar.style.transform = `scaleX(${pct})`
+    }
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(update)
     }
 
-    window.addEventListener('scroll', update, { passive: true })
-    window.addEventListener('resize', update)
+    window.addEventListener('scroll', onScroll, { passive: true })
+    window.addEventListener('resize', onScroll)
     update()
 
     return () => {
-      window.removeEventListener('scroll', update)
-      window.removeEventListener('resize', update)
+      window.removeEventListener('scroll', onScroll)
+      window.removeEventListener('resize', onScroll)
+      if (raf) cancelAnimationFrame(raf)
     }
   }, [])
 
