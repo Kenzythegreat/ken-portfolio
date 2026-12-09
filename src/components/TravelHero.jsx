@@ -133,7 +133,7 @@ export default function TravelHero() {
             <p className="eyebrow" style={{ justifyContent: 'center' }}>Ken Curtina</p>
             <h1 className="travel-hero-title">Travel Tales</h1>
             <p className="hero__lede" style={{ margin: '14px auto 0' }}>
-              A few stamps in the passport along the way, click any photo for a closer look.
+              A few stamps in the passport along the way. Hover or tap a photo to open it.
             </p>
             <div className="travel-hero-stats">
               <span className="pill pill--accent">10 Trips</span>

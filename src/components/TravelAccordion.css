@@ -1,0 +1,153 @@
+/* ---------- Travel Tales: image accordion ---------- */
+.tacc {
+  list-style: none;
+  display: flex;
+  gap: 10px;
+  height: clamp(440px, 72vh, 660px);
+  padding: 8px 0 24px;
+}
+
+.tacc__item {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  transition: flex-grow 0.7s cubic-bezier(0.22, 0.9, 0.24, 1);
+}
+.tacc__item.is-active { flex-grow: 7; }
+
+.tacc__btn {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: #14121b;
+  color: #fff;
+  cursor: pointer;
+  text-align: left;
+  font: inherit;
+  transition: border-color 0.4s ease, box-shadow 0.4s ease;
+}
+.tacc__item.is-active .tacc__btn {
+  border-color: rgba(167, 139, 250, 0.55);
+  box-shadow: 0 18px 50px -20px rgba(139, 92, 246, 0.55);
+}
+.tacc__btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+.tacc__btn img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 32%;
+  transform: scale(1.12);
+  filter: brightness(0.72) saturate(0.8);
+  transition: transform 0.9s cubic-bezier(0.22, 0.9, 0.24, 1), filter 0.6s ease;
+}
+.tacc__item.is-active .tacc__btn img { transform: scale(1); filter: none; }
+.tacc__btn:hover img { filter: brightness(0.92) saturate(1); }
+.tacc__item.is-active .tacc__btn:hover img { filter: none; }
+
+.tacc__shade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(8, 7, 12, 0.85) 0%, rgba(8, 7, 12, 0.15) 45%, rgba(8, 7, 12, 0) 70%);
+}
+
+.tacc__num {
+  position: absolute;
+  top: 16px;
+  left: 18px;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  color: rgba(255, 255, 255, 0.75);
+}
+
+/* folded strips show the place name sideways */
+.tacc__rail {
+  position: absolute;
+  left: 50%;
+  bottom: 22px;
+  writing-mode: vertical-rl;
+  transform: translateX(-50%) rotate(180deg);
+  white-space: nowrap;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 15px;
+  letter-spacing: 0.02em;
+  color: #fff;
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.7);
+  transition: opacity 0.25s ease;
+}
+.tacc__item.is-active .tacc__rail { opacity: 0; }
+
+/* the open one shows a full caption */
+.tacc__cap {
+  position: absolute;
+  left: 24px;
+  right: 24px;
+  bottom: 22px;
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  opacity: 0;
+  transform: translateY(14px);
+  transition: opacity 0.3s ease, transform 0.3s ease;
+}
+.tacc__item.is-active .tacc__cap {
+  opacity: 1;
+  transform: none;
+  transition: opacity 0.5s ease 0.3s, transform 0.5s ease 0.3s;
+}
+.tacc__flag { font-size: 28px; line-height: 1; }
+.tacc__title {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(22px, 2.6vw, 32px);
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+.tacc__date {
+  margin-left: auto;
+  padding: 4px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: 999px;
+  background: rgba(8, 7, 12, 0.45);
+  font-size: 12.5px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* ---- phones: stack the strips and open downwards ---- */
+@media (max-width: 760px) {
+  .tacc { flex-direction: column; height: auto; gap: 8px; }
+  .tacc__item { flex: none; height: 54px; transition: height 0.6s cubic-bezier(0.22, 0.9, 0.24, 1); }
+  .tacc__item.is-active { flex: none; height: min(440px, 62vh); }
+  .tacc__btn { border-radius: 16px; }
+  .tacc__rail {
+    writing-mode: horizontal-tb;
+    transform: none;
+    left: 56px;
+    bottom: auto;
+    top: 50%;
+    margin-top: -11px;
+  }
+  .tacc__num { top: 50%; margin-top: -9px; left: 18px; }
+  .tacc__item.is-active .tacc__num { top: 14px; margin-top: 0; }
+  .tacc__cap { left: 18px; right: 18px; bottom: 16px; }
+  .tacc__flag { font-size: 24px; }
+}
+
+/* reduced motion: open instantly, no zoom */
+@media (prefers-reduced-motion: reduce) {
+  .tacc__item, .tacc__btn img, .tacc__cap { transition: none; }
+  .tacc__btn img { transform: none; }
+}
