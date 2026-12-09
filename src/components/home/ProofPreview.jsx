@@ -5,14 +5,14 @@ import useInViewOnce from '../../hooks/useInViewOnce.js'
 import { IMAGES, CAROUSELS, GIFS } from '../../data/proof.js'
 
 // Six favourites. Images are 720x900 WebP copies of the full-resolution posters (4:5, so the
-// whole design shows, nothing is side-cropped).
+// whole design shows, nothing is side-cropped). GIF tiles are animated WebP so they move; carousel tiles use a still.
 const TILES = [
-  { src: '/photos/home/proof-1.webp', alt: 'Intent Signals Beat Sender Reputation', brand: 'Cymate', type: 'Deliverability post' },
-  { src: '/photos/home/proof-2.webp', alt: 'Describe your outbound in one word', brand: 'Cymate', type: 'Engagement post' },
-  { src: '/photos/home/proof-3.webp', alt: 'Stop Obsessing Over Reply Rate', brand: 'Cymate', type: 'Strategy post' },
-  { src: '/photos/home/proof-4.webp', alt: 'Build a place where people feel seen and welcomed', brand: 'Veery', type: 'Founder POV' },
-  { src: '/photos/home/proof-5.webp', alt: 'Big news: Cymate named an Agency Workplaces Workplace Award 2026 winner', brand: 'Cymate', type: 'Announcement' },
-  { src: '/photos/home/proof-6.webp', alt: "Your domain isn't the biggest problem", brand: 'Cymate', type: 'Infrastructure post' },
+  { src: '/photos/home/fav-1.webp', alt: 'Why did this one get a reply? Carousel cover', brand: 'Cymate', type: 'Carousel' },
+  { src: '/photos/home/fav-2.webp', alt: 'Not how fast. How right. Then how far.', brand: 'Veery', type: 'Founder POV' },
+  { src: '/photos/home/fav-3-anim.webp', alt: 'Three channels. One mix.', brand: 'Cymate', type: 'Animated GIF' },
+  { src: '/photos/home/fav-4.webp', alt: "Everyone's talking about Peter Parker's getting Brand New Day", brand: 'Cymate', type: 'Carousel' },
+  { src: '/photos/home/fav-5.webp', alt: 'Cymate follow-up, spec 0002: a new reason to reply, days later', brand: 'Cymate', type: 'Follow-up post' },
+  { src: '/photos/home/fav-6.webp', alt: 'Why would I deceive you? Every sketchy outbound pitch', brand: 'Cymate', type: 'Trust post' },
 ]
 
 const COL = [

@@ -58,7 +58,33 @@
   z-index: -1;
   pointer-events: none;
   background:
-    radial-gradient(ellipse 70% 62% at 50% 46%, rgba(11, 10, 15, 0) 0%, rgba(11, 10, 15, 0.55) 62%, var(--bg) 100%);
+    linear-gradient(to bottom, rgba(11, 10, 15, 0) 78%, var(--bg) 100%),
+    radial-gradient(ellipse 70% 62% at 50% 46%, rgba(11, 10, 15, 0) 0%, rgba(11, 10, 15, 0.35) 70%, rgba(11, 10, 15, 0.55) 100%);
+}
+
+/* Grainy gradient behind the whole page: soft purple, magenta and indigo glows with fine grain on top. */
+.grain-bg {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+  background:
+    url(/photos/home/grain.webp) 0 0 / 200px 200px,
+    radial-gradient(ellipse 900px 700px at 8% 6%, rgba(139, 92, 246, 0.34), transparent 70%),
+    radial-gradient(ellipse 800px 620px at 96% 18%, rgba(217, 70, 239, 0.2), transparent 70%),
+    radial-gradient(ellipse 900px 700px at 4% 42%, rgba(99, 102, 241, 0.24), transparent 70%),
+    radial-gradient(ellipse 850px 650px at 98% 60%, rgba(139, 92, 246, 0.26), transparent 70%),
+    radial-gradient(ellipse 900px 700px at 10% 82%, rgba(217, 70, 239, 0.16), transparent 70%),
+    radial-gradient(ellipse 1000px 700px at 80% 98%, rgba(99, 102, 241, 0.3), transparent 70%);
+}
+
+/* Particle portrait: fixed behind the whole homepage (main is its stacking context). */
+#main { position: relative; z-index: 0; }
+.particle-portrait {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
 }
 
 .hero2__content {
@@ -130,6 +156,17 @@
   justify-content: center;
   gap: 14px;
   margin-top: 34px;
+}
+
+/* With the portrait on the right, the hero copy sits on the left on desktop. */
+@media (min-width: 1000px) {
+  .hero2 { justify-content: flex-start; text-align: left; min-height: 92vh; min-height: 92svh; }
+  .hero2__content { align-items: flex-start; max-width: 1180px; }
+  .hero2__content > * { max-width: 600px; }
+  .hero2__h1 { max-width: 640px; }
+  .hero2__sub { text-align: left; }
+  .hero2__h1 { justify-content: flex-start; text-align: left; font-size: clamp(44px, 5vw, 66px); }
+  .hero2__ctas { justify-content: flex-start; }
 }
 
 /* ---------- TRUSTED BY ---------- */

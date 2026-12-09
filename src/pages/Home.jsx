@@ -1,4 +1,5 @@
 import { useEffect } from 'react'
+import ParticlePortrait from '../components/home/ParticlePortrait.jsx'
 import Hero from '../components/home/Hero.jsx'
 import TrustedBy from '../components/home/TrustedBy.jsx'
 import Intro from '../components/home/Intro.jsx'
@@ -16,6 +17,8 @@ export default function Home() {
 
   return (
     <>
+      <div className="grain-bg" aria-hidden="true" />
+      <ParticlePortrait />
       <Hero />
       <TrustedBy />
       <Intro />
