@@ -1,5 +1,6 @@
 import Reveal from '../Reveal.jsx'
 import { BOOK_URL } from '../../data/site.js'
+import VenomButton from '../ui/VenomButton.jsx'
 
 export default function CTA() {
   return (
@@ -13,10 +14,10 @@ export default function CTA() {
           Let&rsquo;s talk. Book a discovery call and I&rsquo;ll show you what I&rsquo;d fix first.
         </Reveal>
         <Reveal delay={160}>
-          <a href={BOOK_URL} target="_blank" rel="noopener noreferrer" className="btn btn--primary">
+          <VenomButton href={BOOK_URL} target="_blank" rel="noopener noreferrer" className="btn--primary">
             Book a Discovery Call
             <span className="btn__arrow" aria-hidden="true">&#8599;</span>
-          </a>
+          </VenomButton>
         </Reveal>
       </div>
     </section>

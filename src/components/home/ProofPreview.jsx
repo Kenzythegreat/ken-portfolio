@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import Reveal from '../Reveal.jsx'
 import SpotlightCard from '../ui/SpotlightCard.jsx'
+import VenomButton from '../ui/VenomButton.jsx'
 import useInViewOnce from '../../hooks/useInViewOnce.js'
 import { IMAGES, CAROUSELS, GIFS } from '../../data/proof.js'
 
@@ -71,7 +72,7 @@ export default function ProofPreview() {
             Plus {IMAGES.length} posters, {CAROUSELS.length} carousels, {GIFS.length} animated GIFs, campaign
             dashboards and client reviews.
           </p>
-          <Link to="/proof-of-work" className="btn btn--ghost">See all proof of work &rarr;</Link>
+          <VenomButton as={Link} to="/proof-of-work" className="btn--ghost">See all proof of work &rarr;</VenomButton>
         </Reveal>
       </div>
     </section>

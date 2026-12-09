@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
 import BlurText from '../ui/BlurText.jsx'
 import BlurFade from '../ui/BlurFade.jsx'
+import VenomButton from '../ui/VenomButton.jsx'
 import { BOOK_URL } from '../../data/site.js'
 
 // The shader (ogl) is split into its own chunk so it never blocks first paint.
@@ -75,11 +76,11 @@ export default function Hero() {
         </BlurFade>
 
         <BlurFade className="hero2__ctas" delay={0.6} duration={0.7} inView={false}>
-          <a href={BOOK_URL} target="_blank" rel="noopener noreferrer" className="btn btn--primary">
+          <VenomButton href={BOOK_URL} target="_blank" rel="noopener noreferrer" className="btn--primary">
             Book a Discovery Call
             <span className="btn__arrow" aria-hidden="true">&#8599;</span>
-          </a>
-          <a href="#proof" className="btn btn--ghost">See my work</a>
+          </VenomButton>
+          <VenomButton href="#proof" className="btn--ghost">See my work</VenomButton>
         </BlurFade>
       </div>
     </section>

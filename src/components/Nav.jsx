@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import PillNav from './ui/PillNav.jsx'
+import VenomButton from './ui/VenomButton.jsx'
 import { BOOK_URL, NAV_ITEMS } from '../data/site.js'
 
 // Adapter so PillNav's <a href> links become client-side router links.
@@ -48,9 +49,9 @@ export default function Nav() {
           />
         </div>
 
-        <a href={BOOK_URL} target="_blank" rel="noopener noreferrer" className="site-header__cta">
+        <VenomButton href={BOOK_URL} target="_blank" rel="noopener noreferrer" plain compact className="site-header__cta">
           Book a Call
-        </a>
+        </VenomButton>
       </div>
     </header>
   )
